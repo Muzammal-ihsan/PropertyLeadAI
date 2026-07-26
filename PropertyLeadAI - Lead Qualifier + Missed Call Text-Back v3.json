@@ -1,0 +1,631 @@
+{
+  "name": "PropertyLeadAI - Lead Qualifier + Missed Call Text-Back v3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "real-estate-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "bc5e282f-7c74-473d-b66a-16f5fe39ba08",
+      "name": "Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        128
+      ],
+      "webhookId": "real-estate-lead-intake"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "source",
+              "value": "web_form",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a241e629-8fab-43a9-81b6-d083a2a756bd",
+      "name": "Normalize Lead Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1120,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "missed-call",
+        "options": {}
+      },
+      "id": "6175ff06-3f35-494f-9dd5-776c563bc684",
+      "name": "Missed Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        384
+      ],
+      "webhookId": "missed-call-status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "mc1",
+              "leftValue": "={{ $json.body.CallStatus }}",
+              "rightValue": "no-answer",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "mc2",
+              "leftValue": "={{ $json.body.CallStatus }}",
+              "rightValue": "busy",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "mc3",
+              "leftValue": "={{ $json.body.CallStatus }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "6f1df10f-a0ef-4c49-aa16-a23be3ba7a0e",
+      "name": "Is Missed Call?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1120,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "phone",
+              "value": "={{ $json.body.From }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0986b71b-659f-41b8-886e-2dc42504aa9e",
+      "name": "Extract Caller Info",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -896,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "from": "+1 218 432 2845",
+        "to": "={{ $json.phone }}",
+        "toWhatsapp": "={{ false }}",
+        "message": "Hi! Sorry we missed your call about the property. Reply to this text with what you're looking for and we'll help you right away.",
+        "options": {}
+      },
+      "id": "0c63376b-862c-4db4-8e69-25d6f1ce2555",
+      "name": "Send Missed-Call Text",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        320
+      ],
+      "credentials": {
+        "twilioApi": {
+          "id": "TiCwMRVQHwMTrnRB",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "1d00544c-fb2c-47f6-bcf8-b04c1bbfac14",
+      "name": "No Action Needed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms-reply",
+        "options": {}
+      },
+      "id": "093fd508-b849-459c-bf16-9e6efd759ec5",
+      "name": "SMS Reply Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        640
+      ],
+      "webhookId": "sms-inbound-reply"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "name",
+              "value": "SMS Lead",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "email",
+              "value": "not provided",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "phone",
+              "value": "={{ $json.body.From }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "message",
+              "value": "={{ $json.body.Body }}",
+              "type": "string"
+            },
+            {
+              "id": "c5",
+              "name": "source",
+              "value": "sms",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "12f5e5ad-a4f4-4402-8f4d-0c6210baf5ce",
+      "name": "Normalize SMS Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1120,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nlet raw = item.message?.content || item.content || item.text || '';\nraw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  parsed = {\n    qualified: false,\n    budget: 'unknown',\n    timeline: 'unknown',\n    property_type: 'unknown',\n    reason: 'Could not parse AI response',\n    suggested_reply: 'Thanks for reaching out! One of our agents will contact you shortly.'\n  };\n}\n\n// Recover original lead fields regardless of which entry point ran\nlet leadData = {};\ntry {\n  const n1 = $('Normalize Lead Data').all();\n  if (n1 && n1.length) leadData = n1[0].json;\n} catch (e) {}\nif (!leadData.phone) {\n  try {\n    const n2 = $('Normalize SMS Lead').all();\n    if (n2 && n2.length) leadData = n2[0].json;\n  } catch (e) {}\n}\n\nreturn [{ json: { ...leadData, ...parsed } }];"
+      },
+      "id": "c612c9b1-27ab-45e5-aedc-f21c75050828",
+      "name": "Parse GPT Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond1",
+              "leftValue": "={{ $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2945c4c4-c172-486e-a457-5b67486b6f85",
+      "name": "Is Qualified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list"
+        },
+        "start": "={{ $now.plus({ days: 1 }).set({ hour: 15, minute: 0 }).toISO() }}",
+        "end": "={{ $now.plus({ days: 1 }).set({ hour: 15, minute: 30 }).toISO() }}",
+        "additionalFields": {
+          "description": "=Budget: {{ $json.budget }}\nTimeline: {{ $json.timeline }}\nProperty type: {{ $json.property_type }}\nPhone: {{ $json.phone }}\nEmail: {{ $json.email }}\nSource: {{ $json.source }}\nOriginal message: {{ $json.message }}",
+          "summary": "=Property Call with {{ $json.name }}"
+        }
+      },
+      "id": "26361926-7684-470d-8019-c920c08f163e",
+      "name": "Book Call",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "d4rJjxgSHD28ZCZY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "REPLACE_WITH_AGENT_EMAIL@example.com",
+        "subject": "=New Qualified Lead: {{ $json.name }}",
+        "message": "=A new qualified lead just came in (source: {{ $json.source }}).\n\nName: {{ $json.name }}\nEmail: {{ $json.email }}\nPhone: {{ $json.phone }}\nBudget: {{ $json.budget }}\nTimeline: {{ $json.timeline }}\nProperty type: {{ $json.property_type }}\n\nOriginal message: {{ $json.message }}\n\nA call has been auto-booked on your calendar for tomorrow 3:00 PM.",
+        "options": {}
+      },
+      "id": "33f960a5-b06c-4090-b033-5a2c8ac2566c",
+      "name": "Notify Agent",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "741b0d17-6016-414b-bdaf-3cf3005db960",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ikqaGrxOMIYLWAMv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "src1",
+              "leftValue": "={{ $json.source }}",
+              "rightValue": "web_form",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "41afffa9-773d-41db-ab57-822f5816fb70",
+      "name": "Route by Source",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        448,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": $json.qualified ? \"qualified\" : \"nurture\", \"reply\": $json.suggested_reply, \"booked_call\": $json.qualified } }}",
+        "options": {}
+      },
+      "id": "d23779cd-5d90-4026-ad47-b13ea1ef8e2b",
+      "name": "Respond Web Form",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "from": "+1 218 432 2845",
+        "to": "={{ $json.phone }}",
+        "message": "={{ $json.suggested_reply }}",
+        "options": {}
+      },
+      "id": "49bd89bc-4b01-452b-ae53-5681b7f8f771",
+      "name": "Send SMS Reply",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        672,
+        240
+      ],
+      "credentials": {
+        "twilioApi": {
+          "id": "TiCwMRVQHwMTrnRB",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -832,
+        48
+      ],
+      "id": "4c867bde-6f5d-4c26-abd1-92e426fe8472",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "IPNttRuIxw3OLJR2",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Missed Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is Missed Call?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Missed Call?": {
+      "main": [
+        [
+          {
+            "node": "Extract Caller Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Action Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Caller Info": {
+      "main": [
+        [
+          {
+            "node": "Send Missed-Call Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SMS Reply Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize SMS Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse GPT Response": {
+      "main": [
+        [
+          {
+            "node": "Is Qualified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Qualified?": {
+      "main": [
+        [
+          {
+            "node": "Book Call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route by Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Call": {
+      "main": [
+        [
+          {
+            "node": "Notify Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Agent": {
+      "main": [
+        [
+          {
+            "node": "Route by Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Source": {
+      "main": [
+        [
+          {
+            "node": "Respond Web Form",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send SMS Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize SMS Lead": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Parse GPT Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "90838139-7e21-4341-b8bd-c911207f9d5e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2d74c66375beb6de5be307fc24d47bcc9eb564230c8789bda00a46b0327e2a96"
+  },
+  "id": "FuT4RiZ0JkHLY1nj",
+  "tags": []
+}
